@@ -1,9 +1,10 @@
 {
-  "id": "slate-companion",
-  "name": "Slate Companion",
+  "id": "monograph-companion",
+  "name": "Monograph Companion",
   "version": "1.2.0",
-  "minAppVersion": "1.0.0",
-  "description": "Companion to the Slate theme: shows each note's folder above its title, adds keyboard link hints, and toggles hover-to-reveal chrome.",
+  "minAppVersion": "0.15.3",
+  "description": "Extends the Monograph theme with a folder label above each note title, keyboard link hints for clicking anything on screen, and an option to hide the interface until hovered.",
   "author": "Baguma03",
+  "authorUrl": "https://github.com/Baguma03",
   "isDesktopOnly": false
 }

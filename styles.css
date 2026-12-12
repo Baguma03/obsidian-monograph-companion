@@ -1,8 +1,8 @@
-/* While link hints are showing, reveal the chrome Slate hides until hover.
-   :not(#slate-hints) adds ID-level specificity so these rules beat the theme's
+/* While link hints are showing, reveal the chrome Monograph hides until hover.
+   :not(#monograph-hints) adds ID-level specificity so these rules beat the theme's
    auto-hide rules without !important. Transitions are off so the chrome is
    fully visible on the frame the hints are measured. */
-.slate-hints-active:not(#slate-hints) :is(
+.monograph-hints-active:not(#monograph-hints) :is(
     .workspace-ribbon,
     .mod-left-split,
     .mod-right-split,
@@ -17,14 +17,14 @@
 }
 
 /* Overlay holding one badge per target; it never takes clicks. */
-.slate-hints {
+.monograph-hints {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 2147483647;
 }
 
-.slate-hint {
+.monograph-hint {
     position: absolute;
     padding: 1px 4px;
     border-radius: 4px;
@@ -40,10 +40,10 @@
 }
 
 /* Letters already typed. */
-.slate-hint-typed {
+.monograph-hint-typed {
     opacity: 0.5;
 }
 
-.slate-hint-hidden {
+.monograph-hint-hidden {
     display: none;
 }

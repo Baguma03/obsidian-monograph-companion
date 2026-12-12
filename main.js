@@ -1,20 +1,21 @@
-// Slate Companion:
-// - exposes the open note's parent folder name to the Slate theme as the
-//   --slate-folder CSS variable, and marks the view with .slate-has-folder;
-// - adds Vimium-style link hints: a hotkey labels every visible clickable
-//   element with a few letters, and typing a label clicks that element;
-// - toggles the theme's hover-to-reveal chrome via .slate-autohide on the body.
+// Monograph Companion:
+// - exposes the open note's parent folder name to the Monograph theme as the
+//   --monograph-folder CSS variable, and marks the view with .monograph-has-folder;
+// - adds Vimium-style link hints: the "Show link hints" command labels every
+//   visible clickable element with a few letters, and typing a label clicks
+//   that element. The command has no default hotkey;
+// - toggles the theme's hover-to-reveal chrome via .monograph-autohide on the body.
 const { Component, Notice, Plugin, PluginSettingTab, Setting } = require("obsidian");
 
-const AUTOHIDE_CLASS = "slate-autohide";
+const AUTOHIDE_CLASS = "monograph-autohide";
 const DEFAULT_SETTINGS = { autoHide: true };
 
-const CLASS = "slate-has-folder";
-const PROP = "--slate-folder";
+const CLASS = "monograph-has-folder";
+const PROP = "--monograph-folder";
 
 // Home row first, so the most common labels are the easiest to type.
 const HINT_ALPHABET = "asdfghjklqwertyuiopzxcvbnm";
-const HINTS_ACTIVE_CLASS = "slate-hints-active";
+const HINTS_ACTIVE_CLASS = "monograph-hints-active";
 const HINT_SELECTORS = [
     "a[href]", "button", '[role="button"]', ".clickable-icon",
     ".nav-file-title", ".nav-folder-title", ".tree-item-self.is-clickable",
@@ -33,10 +34,10 @@ const OVERLAY_SCOPES = ":scope > .menu, :scope > .modal-container";
 const CM_LINK_CLASSES = ["cm-hmd-internal-link", "cm-link", "cm-url", "cm-hashtag"];
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "AltGraph", "Meta", "CapsLock"]);
 
-module.exports = class SlateCompanion extends Plugin {
+module.exports = class MonographCompanion extends Plugin {
     async onload() {
         this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-        this.addSettingTab(new SlateSettingTab(this.app, this));
+        this.addSettingTab(new MonographSettingTab(this.app, this));
         this.applyAutoHide();
         this.registerEvent(this.app.workspace.on("window-open", () => this.applyAutoHide()));
 
@@ -50,7 +51,6 @@ module.exports = class SlateCompanion extends Plugin {
         this.addCommand({
             id: "show-link-hints",
             name: "Show link hints",
-            hotkeys: [{ modifiers: ["Mod"], key: ";" }],
             callback: () => this.toggleHints(),
         });
     }
@@ -65,10 +65,11 @@ module.exports = class SlateCompanion extends Plugin {
 
     // The main window plus any popout windows.
     forEachBody(fn) {
-        fn(document.body);
+        const mainBody = this.app.workspace.containerEl.doc.body;
+        fn(mainBody);
         this.app.workspace.iterateAllLeaves((leaf) => {
             const body = leaf.view.containerEl.doc.body;
-            if (body !== document.body) fn(body);
+            if (body !== mainBody) fn(body);
         });
     }
 
@@ -124,7 +125,7 @@ module.exports = class SlateCompanion extends Plugin {
             return;
         }
         const labels = makeLabels(targets.length);
-        hints.overlay = doc.body.createDiv({ cls: "slate-hints" });
+        hints.overlay = doc.body.createDiv({ cls: "monograph-hints" });
         hints.targets = targets.map((target, i) => ({
             ...target,
             label: labels[i],
@@ -177,10 +178,10 @@ module.exports = class SlateCompanion extends Plugin {
         const { targets, typed } = this.hints;
         for (const { hintEl, label } of targets) {
             const match = label.startsWith(typed);
-            hintEl.toggleClass("slate-hint-hidden", !match);
+            hintEl.toggleClass("monograph-hint-hidden", !match);
             hintEl.empty();
             if (!match) continue;
-            if (typed) hintEl.createSpan({ cls: "slate-hint-typed", text: typed });
+            if (typed) hintEl.createSpan({ cls: "monograph-hint-typed", text: typed });
             hintEl.appendText(label.slice(typed.length));
         }
     }
@@ -266,7 +267,7 @@ function visibleRect(el, doc, win) {
 }
 
 function createHint(overlay, rect) {
-    const hint = overlay.createSpan({ cls: "slate-hint" });
+    const hint = overlay.createSpan({ cls: "monograph-hint" });
     hint.style.left = `${Math.max(0, rect.left - 4)}px`;
     hint.style.top = `${Math.max(0, rect.top - 4)}px`;
     return hint;
@@ -291,7 +292,7 @@ function clickElement(el, point) {
 
 module.exports.__test = { makeLabels, dropNested, continuesLink };
 
-class SlateSettingTab extends PluginSettingTab {
+class MonographSettingTab extends PluginSettingTab {
     constructor(app, plugin) {
         super(app, plugin);
         this.plugin = plugin;
