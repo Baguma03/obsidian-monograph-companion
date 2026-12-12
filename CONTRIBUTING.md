@@ -16,14 +16,17 @@ Obsidian installs a plugin from the GitHub release whose tag equals the
    release uses newer Obsidian APIs.
 2. Add the same version to `versions.json`, mapped to that `minAppVersion`.
 3. Commit both files.
-4. Tag the commit with the version and push the tag:
+4. Create an annotated tag named after the version. Its message becomes the
+   release notes, so write a title line followed by a list of changes. Then
+   push the tag:
 
    ```sh
-   git tag 1.2.1
-   git push origin 1.2.1
+   git tag -a 1.2.2 -m "Monograph Companion 1.2.2" -m "- What changed."
+   git push origin 1.2.2
    ```
 
 The `release` workflow (`.github/workflows/release.yml`) then checks that the
-tag matches `manifest.json` and publishes a release with `main.js`,
-`manifest.json` and `styles.css` attached. A tag that does not match fails the
-workflow and creates no release.
+tag matches `manifest.json`, signs `main.js`, `manifest.json` and `styles.css`
+with GitHub build provenance attestations, and publishes a release with those
+files attached and the tag message as its notes. A tag that does not match the
+manifest, or has no message, fails the workflow and creates no release.
